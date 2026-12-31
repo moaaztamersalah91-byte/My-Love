@@ -1,13 +1,18 @@
 // ============ غيّر من هنا ============
-const NAME = "";   // اكتب اسم حبيبك/حبيبتك هنا
-const MESSAGE = "Every heartbeat of mine says your name";
-const WORDS = ["3", "2", "1", "I", "LOVE", "YOU"];
+const NAME = "";   // اسم ماما (اختياري)
+const MESSAGES = [
+  "The first sound I ever heard was your heartbeat",
+  "I will never forget the sleepless nights you gave me",
+  "Your prayers light my way",
+  "May God keep you by my side, always 🤲"
+];
+const WORDS = ["3", "2", "1", "I", "LOVE", "YOU", "MOM"];
 // =====================================
 
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 const TAU = Math.PI * 2;
-const COLORS = ["#ff0a54", "#ff2e6c", "#ff477e", "#ff7096", "#ff99ac", "#ffd6e0"];
+const COLORS = ["#ff4d7d", "#ff758f", "#ff8fa3", "#ffb3c1", "#ffd6e0", "#ffc96b"];
 
 const isSmall = Math.min(innerWidth, innerHeight) < 600;
 const COUNT = isSmall ? 1800 : 3200;
@@ -59,8 +64,10 @@ function textPoints(text) {
   const off = document.createElement("canvas");
   off.width = W; off.height = H;
   const x = off.getContext("2d");
-  const fontSize = Math.min(W * 0.8 / (text.length * 0.7), H * 0.45);
-  x.font = `900 ${fontSize}px Arial`;
+  let fontSize = H * 0.4;
+  x.font = `900 ${fontSize}px Tahoma, Arial`;
+  fontSize *= Math.min(1, W * 0.85 / x.measureText(text).width);
+  x.font = `900 ${fontSize}px Tahoma, Arial`;
   x.textAlign = "center";
   x.textBaseline = "middle";
   x.fillStyle = "#fff";
@@ -137,18 +144,18 @@ function startMusic() {
   master.connect(audio.destination);
 
   const chords = [
-    [220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2],
-    [261.6, 329.6, 392, 523.3], [196, 246.9, 293.7, 392]
+    [261.6, 329.6, 392, 523.3], [196, 246.9, 293.7, 392],
+    [220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2]
   ];
   let step = 0, next = audio.currentTime + 0.1;
   setInterval(() => {
     while (next < audio.currentTime + 0.3) {
       const chord = chords[Math.floor(step / 8) % 4];
       const order = [0, 1, 2, 3, 2, 1, 2, 3];
-      note(chord[order[step % 8]] * 2, next, 1.2, 0.08, "triangle");
+      note(chord[order[step % 8]] * 2, next, 1.5, 0.1, "sine");
       if (step % 8 === 0) chord.forEach(f => note(f, next, 2.8, 0.035));
       if (step % 4 === 0) { note(60, next, 0.25, 0.25); note(55, next + 0.2, 0.25, 0.18); }
-      next += 0.34;
+      next += 0.4;
       step++;
     }
   }, 100);
@@ -173,7 +180,7 @@ function animate(now) {
   if (elapsed < 0) return;
 
   // كل رقم ثانية، وكل كلمة ثانيتين
-  const times = [0, 1.2, 2.4, 3.6, 5.8, 8.2, 10.8];
+  const times = [0, 1.2, 2.4, 3.6, 5.8, 8.2, 10.8, 13.4];
   let step = 0;
   while (step < times.length - 1 && elapsed >= times[step + 1]) step++;
   const isHeart = step === WORDS.length;
@@ -183,7 +190,7 @@ function animate(now) {
     for (const p of particles) { p.vx += rand(-14, 14); p.vy += rand(-14, 14); }
     if (isHeart) {
       document.getElementById("title").classList.add("show");
-      typeMessage(NAME ? NAME + "، " + MESSAGE : MESSAGE);
+      typeMessage();
     }
     lastStep = step;
   }
@@ -221,31 +228,34 @@ function animate(now) {
   if (!isHeart) return;
 
   // حلقة كلام بتلف حوالين القلب
-  const ring = "I LOVE YOU ❤ I LOVE YOU ❤ ";
+  const ring = "I LOVE YOU MOM ❤ I LOVE YOU MOM 🌷 ";
+  const letters = Array.from(ring);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (let i = 0; i < ring.length; i++) {
-    const a = -i / ring.length * TAU + t * 0.6;
+  for (let i = 0; i < letters.length; i++) {
+    const a = -i / letters.length * TAU + t * 0.6;
     const z = Math.sin(a);                 // موجب = قدام
     const x = W / 2 + Math.cos(a) * Math.min(S * 1.55, W * 0.45);
     const y = cy + S * 0.25 + z * S * 0.35;
     ctx.globalAlpha = 0.6 + z * 0.4;
     ctx.fillStyle = "#ffd6e0";
-    ctx.font = `bold ${S * (0.13 + z * 0.04)}px Arial`;
-    ctx.fillText(ring[i], x, y);
+    ctx.font = `bold ${S * (0.12 + z * 0.035)}px Arial`;
+    ctx.fillText(letters[i], x, y);
   }
 
   // ورد بيقع
   if (petals.length < 40 && Math.random() < 0.1)
-    petals.push({ x: rand(0, W), y: -20, s: rand(12, 24), p: rand(0, TAU), v: rand(0.7, 1.8) });
+    petals.push({ x: rand(0, W), y: -20, s: rand(12, 24), p: rand(0, TAU), v: rand(0.7, 1.8), icon: pick(["🌸", "🌷", "🌹", "❤"]) });
   ctx.fillStyle = "#ff477e";
+  ctx.globalCompositeOperation = "source-over";
   for (const f of petals) {
     f.y += f.v;
     f.x += Math.sin(t + f.p);
-    ctx.globalAlpha = 0.6;
+    ctx.globalAlpha = 0.75;
     ctx.font = f.s + "px serif";
-    ctx.fillText("❤", f.x, f.y);
+    ctx.fillText(f.icon, f.x, f.y);
   }
+  ctx.globalCompositeOperation = "lighter";
   petals = petals.filter(f => f.y < H + 30);
 
   // ألعاب نارية لوحدها
@@ -270,13 +280,16 @@ function animate(now) {
   sparks = sparks.filter(s => s.life > 0);
 }
 
-// الرسالة بتتكتب حرف حرف
-function typeMessage(text) {
+// الرسايل بتتكتب ورا بعض، وآخر واحدة بتفضل
+function typeMessage(i = 0) {
   const el = document.getElementById("msg");
-  let i = 0;
+  const chars = Array.from((NAME && i === 0 ? NAME + ", " : "") + MESSAGES[i]);
+  let n = 0;
   const timer = setInterval(() => {
-    el.textContent = text.slice(0, ++i);
-    if (i >= text.length) clearInterval(timer);
+    el.textContent = chars.slice(0, ++n).join("");
+    if (n < chars.length) return;
+    clearInterval(timer);
+    if (i < MESSAGES.length - 1) setTimeout(() => typeMessage(i + 1), 2500);
   }, 70);
 }
 

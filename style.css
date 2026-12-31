@@ -26,8 +26,8 @@
   }
   #title.show { opacity: 1; transform: none; }
   #title h1 {
-    font-family: "Brush Script MT", "Segoe Script", cursive;
-    font-size: clamp(3rem, 11vmin, 7rem); font-weight: normal;
+    font-family: "Dancing Script", "Segoe Script", cursive;
+    font-size: clamp(2.6rem, 10vmin, 6rem); line-height: 1.5;
     background: linear-gradient(90deg, #ff0a54, #fff, #ffb703, #ff477e, #ff0a54);
     background-size: 300% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -35,7 +35,7 @@
     animation: shine 5s linear infinite;
     padding: 0 10px;
   }
-  #title p { color: #ffd6e0; font-size: 1.1rem; min-height: 1.6em; padding: 0 15px; }
+  #title p { color: #ffd6e0; font-size: 1.2rem; line-height: 1.7; min-height: 1.6em; padding: 0 15px; }
 
   #mute {
     position: fixed; bottom: 15px; right: 15px; z-index: 2;
@@ -46,3 +46,5 @@
 
   @keyframes beat { 0%,30%,100% { transform: scale(1); } 15% { transform: scale(1.25); } 45% { transform: scale(1.15); } }
   @keyframes shine { to { background-position: -300% 0; } }
+
+  #start h2, #start p { text-align: center; padding: 0 20px; }
